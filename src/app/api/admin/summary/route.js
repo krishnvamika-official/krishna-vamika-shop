@@ -26,22 +26,29 @@ export async function GET() {
       categories: categoriesResult.data,
       sales: salesResult.data,
       mainAdminEmail: process.env.ADMIN_EMAIL || '',
+      deletedProducts: [],
       priceLogs: [],
       activityLogs: [],
       admins: [],
     };
     if (isMainAdmin(session)) {
-      const [logsResult, activityLogsResult, adminsResult] = await Promise.all([
+      const [logsResult, activityLogsResult, adminsResult, deletedProductsResult] = await Promise.all([
         supabase.from('price_change_logs').select('*').order('created_at', { ascending: false }).limit(200),
         supabase.from('admin_activity_logs').select('*').order('created_at', { ascending: false }).limit(500),
         supabase.from('admins').select('id, email, created_at').order('created_at', { ascending: true }),
+        supabase.from('products').select('*').eq('active', false).order('id', { ascending: true }),
       ]);
       if (logsResult.error) throw logsResult.error;
       if (activityLogsResult.error) throw activityLogsResult.error;
       if (adminsResult.error) throw adminsResult.error;
+      if (deletedProductsResult.error) throw deletedProductsResult.error;
       result.priceLogs = logsResult.data;
       result.activityLogs = activityLogsResult.data;
       result.admins = adminsResult.data;
+      result.deletedProducts = deletedProductsResult.data.map((product) => ({
+        ...product,
+        category_name: categoryNames.get(product.category_slug) || product.category,
+      }));
     }
 
     return Response.json(result);

@@ -17,7 +17,7 @@ const tabs = [
 export default function AdminDashboard() {
   const { data: session, status } = useSession();
   const router = useRouter();
-  const [data, setData] = useState({ products: [], categories: [], sales: [], priceLogs: [], activityLogs: [], admins: [] });
+  const [data, setData] = useState({ products: [], deletedProducts: [], categories: [], sales: [], priceLogs: [], activityLogs: [], admins: [] });
   const [activeTab, setActiveTab] = useState('products');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -86,6 +86,25 @@ export default function AdminDashboard() {
       await loadDashboard();
     } catch (deleteError) {
       setError(deleteError.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const restoreProduct = async (product) => {
+    if (!window.confirm(`Restore "${product.name}" to the shop?`)) return;
+
+    setSaving(true);
+    setError('');
+    try {
+      const response = await fetch(`/api/admin/products/${product.id}/restore`, {
+        method: 'POST',
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Unable to restore product.');
+      await loadDashboard();
+    } catch (restoreError) {
+      setError(restoreError.message);
     } finally {
       setSaving(false);
     }
@@ -292,6 +311,30 @@ export default function AdminDashboard() {
                 </tbody>
               </table>
             </div>
+            {isMainAdmin && (
+              <div className="border-t border-stone-200">
+                <div className="border-b border-stone-100 p-5 sm:p-6">
+                  <h3 className="font-serif text-xl">Deleted products</h3>
+                  <p className="mt-1 text-sm text-stone-500">Restore products deleted by you or a sub-admin.</p>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[620px] text-left text-sm">
+                    <thead className="bg-stone-50 text-xs uppercase tracking-wide text-stone-500"><tr><th className="p-4">Product</th><th className="p-4">Category</th><th className="p-4">Price</th><th className="p-4 text-right">Action</th></tr></thead>
+                    <tbody>
+                      {data.deletedProducts.map((product) => (
+                        <tr key={product.id} className="border-t border-stone-100">
+                          <td className="p-4 font-medium">{product.name}</td>
+                          <td className="p-4 text-stone-600">{product.category_name || product.category}</td>
+                          <td className="p-4">₹{product.price} / {product.unit || 'each'}</td>
+                          <td className="p-4 text-right"><button disabled={saving} onClick={() => restoreProduct(product)} className="font-medium text-primary disabled:opacity-60">Restore</button></td>
+                        </tr>
+                      ))}
+                      {data.deletedProducts.length === 0 && <tr><td colSpan="4" className="p-8 text-center text-stone-500">No deleted products.</td></tr>}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
           </section>
         )}
 
