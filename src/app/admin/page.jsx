@@ -164,6 +164,25 @@ export default function AdminDashboard() {
     }
   };
 
+  const deleteAdmin = async (admin) => {
+    if (!window.confirm(`Delete sub-admin "${admin.email}"? They will no longer be able to sign in.`)) return;
+
+    setSaving(true);
+    setError('');
+    try {
+      const response = await fetch(`/api/admin/admins/${admin.id}`, {
+        method: 'DELETE',
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Unable to delete sub-admin.');
+      await loadDashboard();
+    } catch (deleteError) {
+      setError(deleteError.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   if (status === 'loading' || loading) {
     return <div className="min-h-[65vh] flex items-center justify-center text-stone-600">Loading admin dashboard…</div>;
   }
@@ -328,7 +347,7 @@ export default function AdminDashboard() {
             </form>
             <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
               <div className="border-b border-stone-100 p-5 sm:p-6"><h2 className="font-serif text-2xl">Sub-admin accounts</h2></div>
-              <ul className="divide-y divide-stone-100">{data.admins.map((admin) => <li key={admin.id} className="flex flex-wrap justify-between gap-2 p-4 text-sm"><span>{admin.email}</span><span className="text-stone-500">Added {new Date(admin.created_at).toLocaleDateString()}</span></li>)}
+              <ul className="divide-y divide-stone-100">{data.admins.map((admin) => <li key={admin.id} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm"><span>{admin.email}</span><span className="text-stone-500">Added {new Date(admin.created_at).toLocaleDateString()}</span><button disabled={saving} onClick={() => deleteAdmin(admin)} className="font-medium text-red-600 disabled:opacity-60">Delete</button></li>)}
                 <li className="flex justify-between gap-2 p-4 text-sm"><span>{data.mainAdminEmail || 'Main admin (configured on server)'}</span><span className="text-primary">Main admin</span></li>
               </ul>
             </div>
