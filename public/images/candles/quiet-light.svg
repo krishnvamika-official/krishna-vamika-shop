@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 960">
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#e6dfce"/><stop offset="1" stop-color="#b9aa8d"/></linearGradient>
+    <linearGradient id="glass" x2="1" y2="1"><stop stop-color="#fffaf0" stop-opacity=".96"/><stop offset="1" stop-color="#e8dcc5" stop-opacity=".76"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#fff3c8" stop-opacity=".9"/><stop offset="1" stop-color="#fff3c8" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="800" height="960" fill="url(#bg)"/><circle cx="403" cy="395" r="300" fill="url(#glow)"/>
+  <path d="M0 732Q210 677 408 735T800 716V960H0Z" fill="#9c9078" opacity=".46"/>
+  <ellipse cx="405" cy="752" rx="185" ry="30" fill="#655c4d" opacity=".28"/>
+  <rect x="291" y="351" width="230" height="382" rx="56" fill="url(#glass)" stroke="#fffaf0" stroke-width="8"/>
+  <ellipse cx="406" cy="357" rx="115" ry="25" fill="#f9f3e7"/>
+  <path d="M405 350c-2-47 8-66 26-87 14 29 10 54-5 87" fill="#fff0b2"/><path d="M402 350c-1-25 5-39 15-52 8 18 5 33-3 52" fill="#d88d41"/>
+  <rect x="338" y="490" width="136" height="122" fill="#faf6ed"/>
+  <text x="406" y="541" text-anchor="middle" fill="#80745e" font-family="Georgia,serif" font-size="19">QUIET</text>
+  <text x="406" y="570" text-anchor="middle" fill="#80745e" font-family="Georgia,serif" font-size="19">LIGHT</text>
+  <text x="406" y="596" text-anchor="middle" fill="#80745e" font-family="Arial,sans-serif" font-size="10" letter-spacing="4">VAMIKA · 05</text>
+  <path d="M146 691q90-90 180 0m150 0q90-90 180 0" fill="none" stroke="#f7f1e4" stroke-width="5" opacity=".6"/>
+</svg>
