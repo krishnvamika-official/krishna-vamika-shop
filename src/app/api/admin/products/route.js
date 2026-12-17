@@ -11,11 +11,21 @@ function productInput(body) {
   const unit = typeof body.unit === 'string' && body.unit.trim() ? body.unit.trim() : 'each';
   const price = Number(body.price);
 
-  if (!name || !/^[a-z0-9-]{1,80}$/.test(categorySlug) || !image || !Number.isFinite(price) || price <= 0 || name.length > 120 || image.length > 1000) {
+  if (!name || !/^[a-z0-9-]{1,80}$/.test(categorySlug) || !isValidImageSource(image) || !Number.isFinite(price) || price <= 0 || name.length > 120 || image.length > 1000) {
     return { error: 'Enter a name, choose a section, provide an image URL/path, and set a price greater than zero.' };
   }
 
   return { value: { name, categorySlug, image, unit, price } };
+}
+
+function isValidImageSource(value) {
+  if (value.startsWith('/')) return true;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'http:' || url.protocol === 'https:';
+  } catch {
+    return false;
+  }
 }
 
 export async function POST(request) {

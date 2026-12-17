@@ -5,6 +5,7 @@ import { signOut, useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 
 const emptyProduct = { name: '', categorySlug: '', price: '', unit: 'each', image: '' };
+const fallbackProductImage = '/images/candles/amber-glow.svg';
 const tabs = [
   { id: 'products', label: 'Products' },
   { id: 'sales', label: 'Sales' },
@@ -150,7 +151,7 @@ export default function AdminDashboard() {
         {selectedTab === 'products' && (
           <section className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-100 p-5 sm:p-6">
-              <div><h2 className="font-serif text-2xl">Product catalogue</h2><p className="mt-1 text-sm text-stone-500">Add products and keep prices up to date.</p></div>
+              <div><h2 className="font-serif text-2xl">Product catalogue</h2><p className="mt-1 text-sm text-stone-500">Add products and edit prices and image links.</p></div>
               <button onClick={() => setShowProductForm(!showProductForm)} className="rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-white hover:bg-stone-800">
                 {showProductForm ? 'Close form' : '+ Add product'}
               </button>
@@ -164,20 +165,38 @@ export default function AdminDashboard() {
                 </select>
                 <input required min="0.01" step="0.01" type="number" className={inputClass} placeholder="Price (₹)" value={newProduct.price} onChange={(event) => setNewProduct({ ...newProduct, price: event.target.value })} />
                 <input className={inputClass} placeholder="Unit (each, set, etc.)" value={newProduct.unit} onChange={(event) => setNewProduct({ ...newProduct, unit: event.target.value })} />
-                <input required maxLength={1000} className={`${inputClass} sm:col-span-2`} placeholder="Image path or URL (e.g. /images/candles/amber-glow.svg)" value={newProduct.image} onChange={(event) => setNewProduct({ ...newProduct, image: event.target.value })} />
+                <div className="sm:col-span-2">
+                  <input required maxLength={1000} className={inputClass} placeholder="Image path or URL (e.g. /images/candles/amber-glow.svg)" value={newProduct.image} onChange={(event) => setNewProduct({ ...newProduct, image: event.target.value })} />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {newProduct.image && <img src={newProduct.image} alt="New product preview" className="mt-3 h-28 w-28 rounded-xl border border-stone-200 object-cover" onError={(event) => { event.currentTarget.src = fallbackProductImage; }} />}
+                </div>
                 <div className="sm:col-span-2"><button disabled={saving} className="rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-white disabled:opacity-60">{saving ? 'Saving…' : 'Create product'}</button></div>
               </form>
             )}
             <div className="overflow-x-auto">
               <table className="w-full min-w-[720px] text-left">
-                <thead className="bg-stone-50 text-xs uppercase tracking-wide text-stone-500"><tr><th className="p-4">Product</th><th className="p-4">Category</th><th className="p-4">Price</th><th className="p-4">Image path</th><th className="p-4 text-right">Action</th></tr></thead>
+                <thead className="bg-stone-50 text-xs uppercase tracking-wide text-stone-500"><tr><th className="p-4">Product</th><th className="p-4">Category</th><th className="p-4">Price</th><th className="p-4">Image link / preview</th><th className="p-4 text-right">Action</th></tr></thead>
                 <tbody>
                   {data.products.map((product) => (
                     <tr key={product.id} className="border-t border-stone-100 text-sm">
                       <td className="p-4 font-medium">{product.name}</td>
                       <td className="p-4 text-stone-600">{product.category_name || product.category}</td>
                       <td className="p-4">{editingId === product.id ? <input aria-label="Price" min="0.01" step="0.01" type="number" className="w-28 rounded-md border border-stone-300 p-2" value={editForm.price} onChange={(event) => setEditForm({ ...editForm, price: event.target.value })} /> : `₹${product.price} / ${product.unit || 'each'}`}</td>
-                      <td className="max-w-[260px] p-4 text-stone-500">{editingId === product.id ? <input aria-label="Image path" className="w-full rounded-md border border-stone-300 p-2" value={editForm.image} onChange={(event) => setEditForm({ ...editForm, image: event.target.value })} /> : <span className="block truncate">{product.image}</span>}</td>
+                      <td className="max-w-[320px] p-4 text-stone-500">
+                        {editingId === product.id ? (
+                          <div className="space-y-2">
+                            <input aria-label="Image URL or path" className="w-full rounded-md border border-stone-300 p-2" value={editForm.image} onChange={(event) => setEditForm({ ...editForm, image: event.target.value })} />
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            {editForm.image && <img src={editForm.image} alt={`${product.name} preview`} className="h-20 w-20 rounded-lg border border-stone-200 object-cover" onError={(event) => { event.currentTarget.src = fallbackProductImage; }} />}
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-3">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={product.image || fallbackProductImage} alt={`${product.name} image`} className="h-12 w-12 rounded-lg border border-stone-200 object-cover" onError={(event) => { event.currentTarget.src = fallbackProductImage; }} />
+                            <span className="block max-w-[220px] truncate">{product.image}</span>
+                          </div>
+                        )}
+                      </td>
                       <td className="p-4 text-right">
                         {editingId === product.id ? <div className="flex justify-end gap-3"><button disabled={saving} onClick={() => saveProduct(product.id)} className="font-medium text-primary">Save</button><button onClick={() => setEditingId(null)} className="text-stone-500">Cancel</button></div> : <button onClick={() => { setEditingId(product.id); setEditForm({ price: String(product.price), image: product.image || '' }); }} className="font-medium text-primary">Edit</button>}
                       </td>

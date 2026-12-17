@@ -1,6 +1,16 @@
 import { requireAdmin } from '@/lib/requireAdmin';
 import { getServerSupabase } from '@/lib/serverSupabase';
 
+function isValidImageSource(value) {
+  if (value.startsWith('/')) return true;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'http:' || url.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 export async function PATCH(request, { params }) {
   const { session, response } = await requireAdmin();
   if (response) return response;
@@ -13,7 +23,7 @@ export async function PATCH(request, { params }) {
     }
     const price = Number(body.price);
     const image = typeof body.image === 'string' ? body.image.trim() : '';
-    if (!id || !Number.isFinite(price) || price <= 0 || !image || image.length > 1000) {
+    if (!id || !Number.isFinite(price) || price <= 0 || !isValidImageSource(image) || image.length > 1000) {
       return Response.json({ error: 'Enter a valid price and image path or URL.' }, { status: 400 });
     }
 

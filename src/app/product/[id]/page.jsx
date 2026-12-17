@@ -8,6 +8,8 @@ import Button from '@/components/Button';
 import { supabase } from '@/lib/supabaseClient';
 import { products as starterProducts } from '@/constants/products';
 
+const fallbackProductImage = '/images/candles/amber-glow.svg';
+
 export default function ProductDetail({ params }) {
     // Unwrap the params promise for Next 15 compatibility
     const unwrappedParams = use(params);
@@ -68,7 +70,7 @@ export default function ProductDetail({ params }) {
                         {/* Image Section */}
                         <div className="relative h-96 md:h-full min-h-[400px]">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={product.image || '/images/candles/amber-glow.svg'} alt={product.name} className="absolute inset-0 h-full w-full object-cover" />
+                            <img src={product.image || fallbackProductImage} alt={product.name} className="absolute inset-0 h-full w-full object-cover" onError={(event) => { event.currentTarget.src = fallbackProductImage; }} />
                         </div>
 
                         {/* Content Section */}

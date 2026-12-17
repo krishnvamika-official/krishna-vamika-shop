@@ -15,6 +15,16 @@ CREATE POLICY product_categories_public_read
   TO anon, authenticated
   USING (true);
 
+  ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
+  GRANT SELECT ON TABLE public.products TO anon, authenticated, service_role;
+
+  DROP POLICY IF EXISTS products_public_read ON public.products;
+  CREATE POLICY products_public_read
+    ON public.products
+    FOR SELECT
+    TO anon, authenticated
+    USING (active = true);
+
 INSERT INTO public.product_categories (slug, name, description, display_order)
 VALUES
   ('home', 'KV Home', 'Candles and home fragrance', 1),
