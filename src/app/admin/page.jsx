@@ -23,11 +23,12 @@ export default function AdminDashboard() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
   const [editingId, setEditingId] = useState(null);
-  const [editForm, setEditForm] = useState({ price: '', image: '' });
+  const [editForm, setEditForm] = useState({ name: '', price: '', image: '' });
   const [showProductForm, setShowProductForm] = useState(false);
   const [newProduct, setNewProduct] = useState(emptyProduct);
   const [newAdmin, setNewAdmin] = useState({ email: '', password: '' });
   const [saving, setSaving] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState('');
   const isMainAdmin = session?.user?.role === 'main_admin';
 
   const loadDashboard = useCallback(async () => {
@@ -71,6 +72,25 @@ export default function AdminDashboard() {
     }
   };
 
+  const deleteProduct = async (product) => {
+    if (!window.confirm(`Delete "${product.name}"? This removes it from the shop.`)) return;
+
+    setSaving(true);
+    setError('');
+    try {
+      const response = await fetch(`/api/admin/products/${product.id}`, {
+        method: 'DELETE',
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Unable to delete product.');
+      await loadDashboard();
+    } catch (deleteError) {
+      setError(deleteError.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const createProduct = async (event) => {
     event.preventDefault();
     setSaving(true);
@@ -90,6 +110,36 @@ export default function AdminDashboard() {
       setError(saveError.message);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const uploadImage = async (event, target) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setUploadingImage(target);
+    setError('');
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const response = await fetch('/api/admin/products/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Unable to upload image.');
+
+      if (target === 'new') {
+        setShowProductForm(true);
+        setNewProduct((current) => ({ ...current, image: result.image }));
+      } else {
+        setEditForm((current) => ({ ...current, image: result.image }));
+      }
+    } catch (uploadError) {
+      setError(uploadError.message);
+    } finally {
+      setUploadingImage('');
+      event.target.value = '';
     }
   };
 
@@ -151,10 +201,16 @@ export default function AdminDashboard() {
         {selectedTab === 'products' && (
           <section className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-100 p-5 sm:p-6">
-              <div><h2 className="font-serif text-2xl">Product catalogue</h2><p className="mt-1 text-sm text-stone-500">Add products and edit prices and image links.</p></div>
-              <button onClick={() => setShowProductForm(!showProductForm)} className="rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-white hover:bg-stone-800">
-                {showProductForm ? 'Close form' : '+ Add product'}
-              </button>
+              <div><h2 className="font-serif text-2xl">Product catalogue</h2><p className="mt-1 text-sm text-stone-500">Add products, upload images, and edit prices.</p></div>
+              <div className="flex flex-wrap gap-2">
+                <label className={`cursor-pointer rounded-full border border-stone-300 px-5 py-2.5 text-sm font-medium hover:bg-stone-50 ${uploadingImage === 'new' ? 'pointer-events-none opacity-60' : ''}`}>
+                  {uploadingImage === 'new' ? 'Uploading…' : 'Upload from files'}
+                  <input disabled={uploadingImage === 'new'} accept="image/jpeg,image/png,image/webp,image/gif,image/avif" type="file" className="hidden" onChange={(event) => uploadImage(event, 'new')} />
+                </label>
+                <button onClick={() => setShowProductForm(!showProductForm)} className="rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-white hover:bg-stone-800">
+                  {showProductForm ? 'Close form' : '+ Add product'}
+                </button>
+              </div>
             </div>
             {showProductForm && (
               <form onSubmit={createProduct} className="grid gap-4 border-b border-stone-100 bg-stone-50 p-5 sm:grid-cols-2 sm:p-6">
@@ -166,11 +222,12 @@ export default function AdminDashboard() {
                 <input required min="0.01" step="0.01" type="number" className={inputClass} placeholder="Price (₹)" value={newProduct.price} onChange={(event) => setNewProduct({ ...newProduct, price: event.target.value })} />
                 <input className={inputClass} placeholder="Unit (each, set, etc.)" value={newProduct.unit} onChange={(event) => setNewProduct({ ...newProduct, unit: event.target.value })} />
                 <div className="sm:col-span-2">
+                  <p className="mb-2 text-xs text-stone-500">Use “Upload from files” above, or enter an image path/URL below.</p>
                   <input required maxLength={1000} className={inputClass} placeholder="Image path or URL (e.g. /images/candles/amber-glow.svg)" value={newProduct.image} onChange={(event) => setNewProduct({ ...newProduct, image: event.target.value })} />
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {newProduct.image && <img src={newProduct.image} alt="New product preview" className="mt-3 h-28 w-28 rounded-xl border border-stone-200 object-cover" onError={(event) => { event.currentTarget.src = fallbackProductImage; }} />}
                 </div>
-                <div className="sm:col-span-2"><button disabled={saving} className="rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-white disabled:opacity-60">{saving ? 'Saving…' : 'Create product'}</button></div>
+                <div className="sm:col-span-2"><button disabled={saving || uploadingImage === 'new'} className="rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-white disabled:opacity-60">{saving ? 'Saving…' : 'Create product'}</button></div>
               </form>
             )}
             <div className="overflow-x-auto">
@@ -179,12 +236,20 @@ export default function AdminDashboard() {
                 <tbody>
                   {data.products.map((product) => (
                     <tr key={product.id} className="border-t border-stone-100 text-sm">
-                      <td className="p-4 font-medium">{product.name}</td>
+                      <td className="p-4 font-medium">
+                        {editingId === product.id
+                          ? <input aria-label="Product name" maxLength={120} className="w-full rounded-md border border-stone-300 p-2" value={editForm.name} onChange={(event) => setEditForm({ ...editForm, name: event.target.value })} />
+                          : product.name}
+                      </td>
                       <td className="p-4 text-stone-600">{product.category_name || product.category}</td>
                       <td className="p-4">{editingId === product.id ? <input aria-label="Price" min="0.01" step="0.01" type="number" className="w-28 rounded-md border border-stone-300 p-2" value={editForm.price} onChange={(event) => setEditForm({ ...editForm, price: event.target.value })} /> : `₹${product.price} / ${product.unit || 'each'}`}</td>
                       <td className="max-w-[320px] p-4 text-stone-500">
                         {editingId === product.id ? (
                           <div className="space-y-2">
+                            <label className={`inline-block cursor-pointer rounded-full border border-stone-300 px-3 py-1.5 text-xs font-medium hover:bg-stone-50 ${uploadingImage === product.id ? 'pointer-events-none opacity-60' : ''}`}>
+                              {uploadingImage === product.id ? 'Uploading…' : 'Upload new image'}
+                              <input disabled={uploadingImage === product.id} accept="image/jpeg,image/png,image/webp,image/gif,image/avif" type="file" className="hidden" onChange={(event) => uploadImage(event, product.id)} />
+                            </label>
                             <input aria-label="Image URL or path" className="w-full rounded-md border border-stone-300 p-2" value={editForm.image} onChange={(event) => setEditForm({ ...editForm, image: event.target.value })} />
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             {editForm.image && <img src={editForm.image} alt={`${product.name} preview`} className="h-20 w-20 rounded-lg border border-stone-200 object-cover" onError={(event) => { event.currentTarget.src = fallbackProductImage; }} />}
@@ -198,7 +263,9 @@ export default function AdminDashboard() {
                         )}
                       </td>
                       <td className="p-4 text-right">
-                        {editingId === product.id ? <div className="flex justify-end gap-3"><button disabled={saving} onClick={() => saveProduct(product.id)} className="font-medium text-primary">Save</button><button onClick={() => setEditingId(null)} className="text-stone-500">Cancel</button></div> : <button onClick={() => { setEditingId(product.id); setEditForm({ price: String(product.price), image: product.image || '' }); }} className="font-medium text-primary">Edit</button>}
+                        {editingId === product.id
+                          ? <div className="flex justify-end gap-3"><button disabled={saving} onClick={() => saveProduct(product.id)} className="font-medium text-primary">Save</button><button onClick={() => setEditingId(null)} className="text-stone-500">Cancel</button></div>
+                          : <div className="flex justify-end gap-3"><button onClick={() => { setEditingId(product.id); setEditForm({ name: product.name, price: String(product.price), image: product.image || '' }); }} className="font-medium text-primary">Edit</button><button disabled={saving} onClick={() => deleteProduct(product)} className="font-medium text-red-600 disabled:opacity-60">Delete</button></div>}
                       </td>
                     </tr>
                   ))}
