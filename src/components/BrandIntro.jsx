@@ -42,7 +42,7 @@ export default function BrandIntro({ children }) {
       </div>
       {phase !== 'complete' && (
         <div className={`brand-intro-overlay brand-intro-overlay--${phase}`} aria-hidden="true">
-          <span className="brand-intro-wordmark">KRISHNA VAMIKA</span>
+          <span className="brand-intro-wordmark">KRISHN VAMIKA</span>
           <span className="brand-intro-caption">NATURAL LIVING</span>
         </div>
       )}

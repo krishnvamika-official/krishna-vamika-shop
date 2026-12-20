@@ -17,6 +17,8 @@ export default function CheckoutPage() {
     });
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [orderId, setOrderId] = useState(null);
+    const [instagramMessage, setInstagramMessage] = useState('');
+    const [instagramMessageUrl, setInstagramMessageUrl] = useState('');
 
     const subtotal = cartItems.reduce((total, item) => total + (item.price * item.quantity), 0);
     const shipping = 50; // Flat shipping rate
@@ -48,11 +50,22 @@ export default function CheckoutPage() {
             const order = await response.json();
             if (!response.ok) throw new Error(order.error || 'Unable to record order.');
 
-            if (instagramWindow) instagramWindow.location.href = instagramUrl;
+            const message = [
+                `Hi ${businessInfo.shopName}, I'd like to confirm my order #${order.id}.`,
+                '',
+                ...order.items.map((item) => `${item.quantity} x ${item.name}`),
+                '',
+                `Total: ₹${order.total}`,
+            ].join('\n');
+            const messageUrl = new URL(instagramUrl);
+            messageUrl.searchParams.set('text', message);
+
+            if (instagramWindow) instagramWindow.location.href = messageUrl.toString();
             setOrderId(order.id);
+            setInstagramMessage(message);
+            setInstagramMessageUrl(messageUrl.toString());
             setIsSubmitted(true);
             clearCart();
-            if (!instagramWindow) window.location.href = instagramUrl;
         } catch (error) {
             if (instagramWindow) instagramWindow.close();
             console.error("Checkout validation failed:", error);
@@ -71,9 +84,17 @@ export default function CheckoutPage() {
                     </div>
                     <h1 className="text-3xl font-bold text-foreground mb-4">Order request saved!</h1>
                     <p className="text-gray-600 mb-8">
-                        Thank you, {formData.name}. Your order number is <strong>#{orderId}</strong>. Instagram opened so you can message us and mention this number to confirm your order.
+                        Thank you, {formData.name}. Your order number is <strong>#{orderId}</strong>. Instagram can open with your order message ready. Tap Send in Instagram to send it and confirm your order.
                     </p>
-                    <a href={businessInfo.socials.instagramMessages} target="_blank" rel="noreferrer" className="mb-4 block text-sm font-medium text-primary underline underline-offset-4">Open Instagram messages</a>
+                    <a href={instagramMessageUrl} target="_blank" rel="noreferrer" className="mb-4 block text-sm font-medium text-primary underline underline-offset-4">Open Instagram with order message</a>
+                    <label htmlFor="order-message" className="mb-2 block text-left text-sm font-medium text-gray-700">Order message (copy if Instagram did not prefill it)</label>
+                    <textarea
+                        id="order-message"
+                        readOnly
+                        value={instagramMessage}
+                        rows={5}
+                        className="mb-6 w-full rounded-md border border-gray-300 p-3 text-left text-sm text-gray-700"
+                    />
                     <Link href="/">
                         <Button variant="outline" className="w-full">Return Home</Button>
                     </Link>

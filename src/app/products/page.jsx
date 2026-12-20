@@ -56,7 +56,7 @@ export default function ProductsPage() {
                     </div>
                     <h1 className="font-serif text-4xl md:text-5xl text-foreground mb-6 tracking-tight">Naturally inspired collections</h1>
                     <p className="text-gray-500 max-w-2xl mx-auto text-lg leading-relaxed">
-                    Discover our first collection of handcrafted candles. As Krishna Vamika grows, this space will bring together natural products for every part of your day.
+                    Discover our first collection of handcrafted candles. As Krishn Vamika grows, this space will bring together natural products for every part of your day.
                     </p>
                 </div>
 

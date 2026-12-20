@@ -1,5 +1,5 @@
 export const businessInfo = {
-  shopName: "Krishna Vamika",
+  shopName: "Krishn Vamika",
   tagline: "Connecting Lives, Naturally.",
   contact: {
     phone: "",

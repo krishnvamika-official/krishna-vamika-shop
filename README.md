@@ -1,4 +1,4 @@
-# Krishna Vamika Shop — Natural Living
+# Krishn Vamika Shop — Natural Living
 
 A Next.js natural-living storefront with Supabase-backed product sections, Instagram-message checkout, and a role-aware admin dashboard.
 
@@ -27,7 +27,7 @@ A Next.js natural-living storefront with Supabase-backed product sections, Insta
 
 The main admin is configured with `ADMIN_EMAIL` and `ADMIN_PASSWORD`. Additional sub-admins are created from **Admin dashboard → Sub-admins**; there is no account limit. Both roles can manage the catalogue and view the shared sales records. Only the main admin can add sub-admins and view price-change and activity logs. New products must be assigned to one of the sections stored in Supabase; empty sections display as “Coming soon.”
 
-Checkout records the order in Supabase and opens the Krishna Vamika Instagram message link. Customers must mention their order number in Instagram to confirm; this records an order request, not payment or fulfillment.
+Checkout records the order in Supabase and opens the Krishn Vamika Instagram message link with an order message ready to send. Customers must send the message in Instagram to confirm; this records an order request, not payment or fulfillment.
 
 ## Checks
 

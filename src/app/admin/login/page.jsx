@@ -36,7 +36,7 @@ export default function AdminLogin() {
       <div className="max-w-md w-full bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
         <div className="text-center mb-8">
           <h1 className="text-2xl font-bold text-foreground">Admin Login</h1>
-          <p className="text-gray-500 mt-2">Sign in to manage Krishna Vamika products and orders</p>
+          <p className="text-gray-500 mt-2">Sign in to manage Krishn Vamika products and orders</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">

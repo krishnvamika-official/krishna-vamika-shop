@@ -216,7 +216,7 @@ export default function AdminDashboard() {
       <div className="mx-auto max-w-7xl">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="section-eyebrow mb-2">Krishna Vamika · Natural-living management</p>
+            <p className="section-eyebrow mb-2">Krishn Vamika · Natural-living management</p>
             <h1 className="font-serif text-4xl">Admin dashboard</h1>
             <p className="mt-2 text-sm text-stone-500">Signed in as {session.user.email} · {isMainAdmin ? 'Main admin' : 'Admin'}</p>
           </div>

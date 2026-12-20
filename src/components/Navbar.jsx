@@ -7,10 +7,10 @@ export default function Navbar({ onCartClick, cartItemCount = 0 }) {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex justify-between items-center min-h-[88px] max-sm:min-h-[76px]">
                     <div className="flex items-center">
-                        <Link href="/" className="flex-shrink-0 flex items-center gap-3" aria-label="Krishna Vamika home">
+                        <Link href="/" className="flex-shrink-0 flex items-center gap-3" aria-label="Krishn Vamika home">
                             <span className="brand-logo-holder">
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img className="brand-logo" src="/brand-logo-circle.png" alt="Krishna Vamika Natural Living" />
+                                <img className="brand-logo" src="/brand-logo-circle.png" alt="Krishn Vamika Natural Living" />
                             </span>
                             <span className="hidden sm:flex flex-col leading-tight">
                                 <span className="font-serif text-lg text-foreground tracking-wide">{businessInfo.shopName}</span>

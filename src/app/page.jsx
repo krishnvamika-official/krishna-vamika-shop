@@ -14,7 +14,7 @@ export default function Home() {
               <span className="italic text-primary">Live meaningfully.</span>
             </h1>
             <p className="mt-7 max-w-lg text-lg leading-8 text-stone-600">
-              Krishna Vamika brings nature closer to everyday life through thoughtful products that celebrate simplicity, sustainability and mindful choices.
+              Krishn Vamika brings nature closer to everyday life through thoughtful products that celebrate simplicity, sustainability and mindful choices.
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-4">
               <Link href="/products" className="inline-flex items-center rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-stone-800">
@@ -51,12 +51,12 @@ export default function Home() {
         <div className="mx-auto max-w-7xl px-6 sm:px-8">
           <div className="grid gap-12 md:grid-cols-[0.85fr_1.15fr] md:items-center">
             <div>
-              <p className="section-eyebrow mb-4">Krishna Vamika</p>
+              <p className="section-eyebrow mb-4">Krishn Vamika</p>
               <h2 className="font-serif text-4xl leading-tight sm:text-5xl">Nature, woven into<br /><span className="italic text-primary">everyday living.</span></h2>
             </div>
             <div>
               <p className="max-w-2xl text-lg leading-8 text-stone-600">
-                Krishna Vamika aspires to become a comprehensive natural-living brand that brings people closer to nature through thoughtfully developed products and meaningful everyday experiences. Beginning with handcrafted candles, we aim to expand into home fragrance, skincare, personal care, haircare, wellness, nutrition, sustainable home essentials, gardening, gifting and hospitality. Our philosophy is to make natural living part of everyday life through mindful choices and products developed with care.
+                Krishn Vamika aspires to become a comprehensive natural-living brand that brings people closer to nature through thoughtfully developed products and meaningful everyday experiences. Beginning with handcrafted candles, we aim to expand into home fragrance, skincare, personal care, haircare, wellness, nutrition, sustainable home essentials, gardening, gifting and hospitality. Our philosophy is to make natural living part of everyday life through mindful choices and products developed with care.
               </p>
               <div className="mt-8 grid grid-cols-1 gap-6 border-t border-stone-300 pt-7 sm:grid-cols-3">
                 <div><span className="text-xl">✧</span><p className="mt-2 text-sm font-medium">Nature-inspired choices</p></div>
