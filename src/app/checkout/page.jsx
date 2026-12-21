@@ -19,6 +19,7 @@ export default function CheckoutPage() {
     const [orderId, setOrderId] = useState(null);
     const [instagramMessage, setInstagramMessage] = useState('');
     const [instagramMessageUrl, setInstagramMessageUrl] = useState('');
+    const [copyStatus, setCopyStatus] = useState('');
 
     const subtotal = cartItems.reduce((total, item) => total + (item.price * item.quantity), 0);
     const shipping = 50; // Flat shipping rate
@@ -27,6 +28,16 @@ export default function CheckoutPage() {
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
+    };
+
+    const handleCopyMessage = async () => {
+        try {
+            await navigator.clipboard.writeText(instagramMessage);
+            setCopyStatus('Message copied. Paste it into the Instagram chat to send your order.');
+        } catch (error) {
+            console.error('Unable to copy the Instagram order message:', error);
+            setCopyStatus('Could not copy automatically. Select and copy the message below, then paste it into Instagram.');
+        }
     };
 
     const handleSubmit = async (e) => {
@@ -57,13 +68,11 @@ export default function CheckoutPage() {
                 '',
                 `Total: ₹${order.total}`,
             ].join('\n');
-            const messageUrl = new URL(instagramUrl);
-            messageUrl.searchParams.set('text', message);
 
-            if (instagramWindow) instagramWindow.location.href = messageUrl.toString();
+            if (instagramWindow) instagramWindow.location.href = instagramUrl;
             setOrderId(order.id);
             setInstagramMessage(message);
-            setInstagramMessageUrl(messageUrl.toString());
+            setInstagramMessageUrl(instagramUrl);
             setIsSubmitted(true);
             clearCart();
         } catch (error) {
@@ -84,10 +93,18 @@ export default function CheckoutPage() {
                     </div>
                     <h1 className="text-3xl font-bold text-foreground mb-4">Order request saved!</h1>
                     <p className="text-gray-600 mb-8">
-                        Thank you, {formData.name}. Your order number is <strong>#{orderId}</strong>. Instagram can open with your order message ready. Tap Send in Instagram to send it and confirm your order.
+                        Thank you, {formData.name}. Your order number is <strong>#{orderId}</strong>. Instagram does not allow websites to prefill a DM, so copy the message below and paste it into the chat to confirm your order.
                     </p>
-                    <a href={instagramMessageUrl} target="_blank" rel="noreferrer" className="mb-4 block text-sm font-medium text-primary underline underline-offset-4">Open Instagram with order message</a>
-                    <label htmlFor="order-message" className="mb-2 block text-left text-sm font-medium text-gray-700">Order message (copy if Instagram did not prefill it)</label>
+                    <button
+                        type="button"
+                        onClick={handleCopyMessage}
+                        className="mb-4 w-full rounded-md bg-primary px-4 py-3 font-medium text-white"
+                    >
+                        Copy order message
+                    </button>
+                    {copyStatus && <p role="status" className="mb-4 text-sm text-gray-600">{copyStatus}</p>}
+                    <a href={instagramMessageUrl} target="_blank" rel="noreferrer" className="mb-4 block text-sm font-medium text-primary underline underline-offset-4">Open Instagram DM</a>
+                    <label htmlFor="order-message" className="mb-2 block text-left text-sm font-medium text-gray-700">Order message</label>
                     <textarea
                         id="order-message"
                         readOnly
