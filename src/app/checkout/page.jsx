@@ -69,6 +69,14 @@ export default function CheckoutPage() {
                 `Total: ₹${order.total}`,
             ].join('\n');
 
+            try {
+                await navigator.clipboard.writeText(message);
+                setCopyStatus('Order message copied. Paste it into the Instagram chat to send your order.');
+            } catch (error) {
+                console.error('Unable to copy the Instagram order message:', error);
+                setCopyStatus('Instagram cannot prefill the message. Use Copy order message below, then paste it into the chat.');
+            }
+
             if (instagramWindow) instagramWindow.location.href = instagramUrl;
             setOrderId(order.id);
             setInstagramMessage(message);
